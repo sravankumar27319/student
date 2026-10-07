@@ -1,9 +1,9 @@
-import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 
+import { connectDB } from '../config/db.js';
 import { User } from '../models/User.js';
 import { Job } from '../models/Job.js';
 import { Application } from '../models/Application.js';
@@ -15,14 +15,13 @@ dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const seedDatabase = async () => {
   try {
-    const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/student_placement_tracker';
-    await mongoose.connect(mongoUri);
-    console.log('[Seed] Connected to MongoDB');
+    await connectDB();
+    console.log('[Seed] Connected to PostgreSQL (Neon)');
 
-    // Clear old data
-    await User.deleteMany({});
-    await Job.deleteMany({});
+    // Clear old data (Order matters due to foreign keys)
     await Application.deleteMany({});
+    await Job.deleteMany({});
+    await User.deleteMany({});
     console.log('[Seed] Cleared existing data');
 
     // Create dummy sample resume file for seeds

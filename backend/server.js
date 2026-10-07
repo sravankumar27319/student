@@ -21,7 +21,7 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// Connect to MongoDB
+// Connect to PostgreSQL (Neon)
 connectDB();
 
 // Security middlewares
