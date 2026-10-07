@@ -1,0 +1,12 @@
+{
+  "name": "student-placement-tracker",
+  "version": "1.0.0",
+  "description": "Student Placement Tracker - Centralized Campus Recruitment System",
+  "private": true,
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "seed": "npm --prefix backend run seed",
+    "start": "npm --prefix backend start"
+  }
+}
