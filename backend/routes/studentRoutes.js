@@ -12,7 +12,7 @@ import { uploadResume } from '../middleware/uploadMiddleware.js';
 const router = express.Router();
 
 router.get('/profile', protect, getProfile);
-router.put('/profile', protect, authorize('STUDENT', 'ADMIN'), updateProfile);
+router.put('/profile', protect, authorize('STUDENT', 'MAIN_ADMIN'), updateProfile);
 router.post(
   '/resume',
   protect,

@@ -35,16 +35,27 @@ const seedDatabase = async () => {
       fs.writeFileSync(sampleResumePath, '%PDF-1.4 Mock Student Resume Document Content for Placement Tracker');
     }
 
-    // 1. Create Admin
+    // 1. Create Main Admin & Department Admin
     const admin = await User.create({
       name: 'Dr. Arthur Vance (Placement Officer)',
       email: 'admin@university.edu',
       password: 'Admin@123',
-      role: 'ADMIN',
+      role: 'MAIN_ADMIN',
       phone: '+1 (555) 234-5678',
       college: 'Apex Institute of Technology',
       department: 'Placement & Career Development Cell',
       rollNumber: 'ADM-001',
+    });
+
+    await User.create({
+      name: 'Prof. Elena Rostova (CSE Coordinator)',
+      email: 'cse.admin@university.edu',
+      password: 'DeptAdmin@123',
+      role: 'DEPARTMENT_ADMIN',
+      phone: '+1 (555) 234-5699',
+      college: 'Apex Institute of Technology',
+      department: 'Computer Science',
+      rollNumber: 'DADM-CSE-01',
     });
 
     // 2. Create Students

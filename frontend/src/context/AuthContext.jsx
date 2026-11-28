@@ -30,9 +30,13 @@ export const AuthProvider = ({ children }) => {
     fetchCurrentUser();
   }, [token]);
 
-  const login = async (email, password) => {
+  const login = async (credentialsOrEmail, maybePassword) => {
     try {
-      const res = await api.post('/auth/login', { email, password });
+      const payload =
+        typeof credentialsOrEmail === 'object'
+          ? credentialsOrEmail
+          : { email: credentialsOrEmail, password: maybePassword };
+      const res = await api.post('/auth/login', payload);
       if (res.data.success) {
         const { token: receivedToken, user: receivedUser } = res.data;
         localStorage.setItem('token', receivedToken);
@@ -146,7 +150,9 @@ export const AuthProvider = ({ children }) => {
         uploadResume,
         refreshUser,
         isAuthenticated: !!token && !!user,
-        isAdmin: user?.role === 'ADMIN',
+        isAdmin: user?.role === 'MAIN_ADMIN' || user?.role === 'DEPARTMENT_ADMIN',
+        isMainAdmin: user?.role === 'MAIN_ADMIN',
+        isDepartmentAdmin: user?.role === 'DEPARTMENT_ADMIN',
         isStudent: user?.role === 'STUDENT',
       }}
     >

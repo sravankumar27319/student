@@ -64,6 +64,86 @@ const sendMailAsync = async ({ to, subject, html }) => {
   });
 };
 
+export const sendMailStrict = async ({ to, subject, html }) => {
+  if (!transporter) {
+    await initializeTransporter();
+  }
+  if (!transporter) {
+    throw new Error('Email transporter is not initialized');
+  }
+  const info = await transporter.sendMail({
+    from: process.env.SMTP_FROM || '"Placement Portal" <no-reply@university.edu>',
+    to,
+    subject,
+    html,
+  });
+  const previewUrl = nodemailer.getTestMessageUrl(info) || null;
+  if (previewUrl) {
+    console.log(`[EmailService] Preview URL (${to}): ${previewUrl}`);
+  }
+  return { messageId: info.messageId, previewUrl };
+};
+
+export const buildInterviewEmailHtml = ({
+  studentName,
+  company,
+  jobTitle,
+  roundName,
+  roundType,
+  scheduledAt,
+  durationMinutes = 60,
+  venue = '',
+  prepTopics = [],
+  instructions = '',
+  roundId = '',
+  heading = 'Interview Schedule Notification',
+  bannerColor = '#4f46e5',
+  introText = '',
+  extraNote = '',
+}) => {
+  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  const targetUrl = roundId ? `${clientUrl}/interviews/${roundId}` : `${clientUrl}/interviews`;
+  const formattedDate = scheduledAt ? new Date(scheduledAt).toLocaleString() : 'TBD';
+  const topicsHtml =
+    Array.isArray(prepTopics) && prepTopics.length > 0
+      ? `<p style="margin: 6px 0 0 0;"><strong>Preparation Topics:</strong> ${prepTopics.join(', ')}</p>`
+      : '';
+  const instructionsHtml = instructions
+    ? `<p style="margin: 6px 0 0 0;"><strong>Instructions:</strong> ${instructions}</p>`
+    : '';
+  const locationHtml = `<p style="margin: 6px 0 0 0;"><strong>Physical Venue:</strong> ${venue || 'Campus Placement Cell'}</p>`;
+
+  return `
+    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+      <div style="background-color: ${bannerColor}; padding: 24px; text-align: center;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 700;">${heading}</h1>
+      </div>
+      <div style="padding: 28px 24px; color: #334155; line-height: 1.6;">
+        <h2 style="color: #0f172a; margin-top: 0;">Hi ${studentName},</h2>
+        <p>${introText || `Here are the details for your upcoming interview with <strong>${company}</strong>.`}</p>
+        <div style="background-color: #f8fafc; border-left: 4px solid ${bannerColor}; padding: 16px; margin: 18px 0; border-radius: 6px;">
+          <p style="margin: 0;"><strong>Company:</strong> ${company}</p>
+          <p style="margin: 6px 0 0 0;"><strong>Job Position:</strong> ${jobTitle}</p>
+          <p style="margin: 6px 0 0 0;"><strong>Interview Round:</strong> ${roundName}${roundType ? ` (${roundType})` : ''}</p>
+          <p style="margin: 6px 0 0 0;"><strong>Date & Time:</strong> ${formattedDate}</p>
+          <p style="margin: 6px 0 0 0;"><strong>Duration:</strong> ${durationMinutes} minutes</p>
+          <p style="margin: 6px 0 0 0;"><strong>Mode:</strong> Offline (In-Person)</p>
+          ${locationHtml}
+          ${topicsHtml}
+          ${instructionsHtml}
+        </div>
+        ${extraNote ? `<p style="background-color: #eef2ff; padding: 12px; border-radius: 6px; color: #3730a3; font-weight: 600;">${extraNote}</p>` : ''}
+        <div style="text-align: center; margin-top: 24px;">
+          <a href="${targetUrl}" style="background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 12px 26px; border-radius: 8px; font-weight: 600; display: inline-block;">Open Student Dashboard</a>
+        </div>
+      </div>
+      <div style="background-color: #f1f5f9; padding: 14px; text-align: center; font-size: 12px; color: #64748b;">
+        &copy; ${new Date().getFullYear()} University Placement Cell. All rights reserved.
+      </div>
+    </div>
+  `;
+};
+
 export const emailService = {
   sendWelcomeEmail: (user) => {
     const html = `
@@ -170,6 +250,63 @@ export const emailService = {
     sendMailAsync({
       to: user.email,
       subject: `Status Updated: ${newStatus} for ${job.title} at ${job.company}`,
+      html,
+    });
+  },
+
+  sendRegistrationReminderEmail: (student) => {
+    const html = `
+      <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+        <div style="background-color: #4f46e5; padding: 24px; text-align: center;">
+          <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 700;">Placement Portal Registration Reminder</h1>
+        </div>
+        <div style="padding: 28px 24px; color: #334155; line-height: 1.6;">
+          <h2 style="color: #0f172a; margin-top: 0;">Hi ${student.studentName},</h2>
+          <p>Your department (<strong>${student.department}</strong>) has added your official record to the Student Placement Tracker, but you have not created your portal account yet.</p>
+          <div style="background-color: #f8fafc; border-left: 4px solid #4f46e5; padding: 14px; margin: 18px 0; border-radius: 4px;">
+            <p style="margin: 0;"><strong>Roll Number:</strong> ${student.rollNumber}</p>
+            <p style="margin: 6px 0 0 0;"><strong>Batch:</strong> ${student.graduationYear} ${student.section ? `(Section ${student.section})` : ''}</p>
+          </div>
+          <p>Please register using your college email and exact roll number so you can apply for upcoming placement drives.</p>
+          <div style="text-align: center; margin-top: 24px;">
+            <a href="${process.env.CLIENT_URL || 'http://localhost:5173'}/register" style="background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; display: inline-block;">Register Now</a>
+          </div>
+        </div>
+      </div>
+    `;
+    sendMailAsync({
+      to: student.email,
+      subject: `Action Required: Register on Student Placement Portal (${student.rollNumber})`,
+      html,
+    });
+  },
+
+  sendInterviewScheduleEmail: (student, round) => {
+    const dateStr = new Date(round.scheduledAt).toLocaleString();
+    const html = `
+      <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+        <div style="background-color: #4f46e5; padding: 24px; text-align: center;">
+          <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 700;">Interview Schedule ${round.scheduleStatus}</h1>
+        </div>
+        <div style="padding: 28px 24px; color: #334155; line-height: 1.6;">
+          <h2 style="color: #0f172a; margin-top: 0;">Hi ${student.name},</h2>
+          <p>Your interview round for <strong>${round.jobTitle}</strong> at <strong>${round.company}</strong> has been <strong>${round.scheduleStatus.toLowerCase()}</strong>.</p>
+          <div style="background-color: #f8fafc; border-left: 4px solid #4f46e5; padding: 14px; margin: 18px 0; border-radius: 4px;">
+            <p style="margin: 0;"><strong>Round:</strong> ${round.roundName} (${round.roundType})</p>
+            <p style="margin: 6px 0 0 0;"><strong>Date & Time:</strong> ${dateStr} (${round.durationMinutes} mins)</p>
+            <p style="margin: 6px 0 0 0;"><strong>Mode:</strong> ${round.mode}</p>
+            ${round.mode === 'Online' && round.meetingLink ? `<p style="margin: 6px 0 0 0;"><strong>Link:</strong> ${round.meetingLink}</p>` : ''}
+            ${round.mode === 'Offline' && round.venue ? `<p style="margin: 6px 0 0 0;"><strong>Venue:</strong> ${round.venue}</p>` : ''}
+          </div>
+          <div style="text-align: center; margin-top: 24px;">
+            <a href="${process.env.CLIENT_URL || 'http://localhost:5173'}/interviews" style="background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; display: inline-block;">View My Interviews</a>
+          </div>
+        </div>
+      </div>
+    `;
+    sendMailAsync({
+      to: student.email,
+      subject: `Interview ${round.scheduleStatus}: ${round.roundName} - ${round.company}`,
       html,
     });
   },

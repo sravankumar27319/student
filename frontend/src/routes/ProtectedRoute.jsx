@@ -21,8 +21,10 @@ export const ProtectedRoute = ({ children, allowedRoles }) => {
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     // Redirect to respective dashboard if role mismatch
-    if (user.role === 'ADMIN') {
-      return <Navigate to="/admin" replace />;
+    if (user.role === 'MAIN_ADMIN') {
+      return <Navigate to="/admin/dashboard" replace />;
+    } else if (user.role === 'DEPARTMENT_ADMIN') {
+      return <Navigate to="/department/dashboard" replace />;
     } else {
       return <Navigate to="/dashboard" replace />;
     }

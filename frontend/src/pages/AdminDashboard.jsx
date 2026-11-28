@@ -1,300 +1,325 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  ArcElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+import { Bar, Doughnut } from 'react-chartjs-2';
 import api from '../services/api';
 import Sidebar from '../components/Sidebar';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import LoadingSpinner from '../components/LoadingSpinner';
-import Modal from '../components/Modal';
+import ErrorMessage from '../components/ErrorMessage';
 import {
   Users,
+  UserCheck,
+  UserX,
+  Percent,
+  Building2,
   Briefcase,
-  FileCheck2,
-  CheckCircle2,
-  TrendingUp,
+  CalendarClock,
   ArrowRight,
-  History,
-  Building,
+  Activity,
+  BarChart3,
 } from 'lucide-react';
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend);
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [selectedTimelineApp, setSelectedTimelineApp] = useState(null);
-
-  useEffect(() => {
-    fetchStats();
-  }, []);
+  const [error, setError] = useState('');
 
   const fetchStats = async () => {
     try {
       setLoading(true);
+      setError('');
       const res = await api.get('/admin/stats');
       if (res.data.success) {
         setStats(res.data.data);
       }
     } catch (err) {
-      console.error('Error fetching admin stats:', err);
+      setError(err.response?.data?.message || 'Failed to load Main Admin dashboard');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
 
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 flex">
         <Sidebar />
         <div className="ml-64 flex-1 p-8">
-          <LoadingSpinner text="Aggregating placement statistics..." />
+          <LoadingSpinner text="Loading college-wide placement analytics..." />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex">
+        <Sidebar />
+        <div className="ml-64 flex-1 p-8">
+          <ErrorMessage message={error} onRetry={fetchStats} />
         </div>
       </div>
     );
   }
 
   const {
-    totalStudents = 0,
+    totalRoster = 0,
+    registeredStudents = 0,
+    unregisteredStudents = 0,
+    registrationPercentage = 0,
+    totalDepartments = 0,
     activeJobs = 0,
-    totalApplications = 0,
-    selectedStudents = 0,
+    upcomingInterviewsCount = 0,
+    departmentComparison = [],
+    upcomingInterviews = [],
+    recentAuditLogs = [],
     statusBreakdown = {},
-    departmentStats = [],
-    recentApplications = [],
   } = stats || {};
+
+  const deptBarData = {
+    labels: departmentComparison.map((d) => d.departmentCode || d.department),
+    datasets: [
+      {
+        label: 'Registered',
+        data: departmentComparison.map((d) => d.registeredCount),
+        backgroundColor: '#4f46e5',
+        borderRadius: 6,
+      },
+      {
+        label: 'Unregistered',
+        data: departmentComparison.map((d) => d.unregisteredCount),
+        backgroundColor: '#f59e0b',
+        borderRadius: 6,
+      },
+    ],
+  };
+
+  const regDoughnutData = {
+    labels: ['Registered', 'Unregistered'],
+    datasets: [
+      {
+        data: [registeredStudents, unregisteredStudents],
+        backgroundColor: ['#4f46e5', '#e2e8f0'],
+        borderWidth: 0,
+      },
+    ],
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
       <Sidebar />
-
       <main className="ml-64 flex-1 p-8 max-w-7xl">
-        {/* Top Header */}
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Placement Cell Overview
+              Main Admin Dashboard
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Campus placement metrics, active job drives, and student recruitment progress
+              College-wide roster coverage, department performance, drives, and audit activity
             </p>
           </div>
-
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2.5">
+            <Link
+              to="/admin/roster"
+              className="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl shadow-sm"
+            >
+              Student Roster
+            </Link>
             <Link
               to="/admin/jobs"
-              className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors flex items-center"
+              className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm flex items-center"
             >
-              <Briefcase className="w-4 h-4 mr-1.5" /> Post New Job
+              <Briefcase className="w-4 h-4 mr-1.5" /> Post New Drive
             </Link>
           </div>
         </div>
 
-        {/* 4 Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <StatCard
-            title="Total Students"
-            value={totalStudents}
-            icon={Users}
-            color="indigo"
-            subtitle="Registered candidates"
-          />
-          <StatCard
-            title="Active Job Drives"
-            value={activeJobs}
-            icon={Briefcase}
-            color="cyan"
-            subtitle="Open for applications"
-          />
-          <StatCard
-            title="Total Applications"
-            value={totalApplications}
-            icon={FileCheck2}
-            color="violet"
-            subtitle="Submissions logged"
-          />
-          <StatCard
-            title="Selected Students"
-            value={selectedStudents}
-            icon={CheckCircle2}
-            color="green"
-            subtitle="Offers released"
-          />
+        {/* Top KPI Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+          <StatCard title="Official Roster" value={totalRoster} icon={Users} color="indigo" subtitle="Across all departments" />
+          <StatCard title="Registered" value={registeredStudents} icon={UserCheck} color="green" subtitle="Active student accounts" />
+          <StatCard title="Not Registered" value={unregisteredStudents} icon={UserX} color="amber" subtitle="Pending onboarding" />
+          <StatCard title="Registration %" value={`${registrationPercentage}%`} icon={Percent} color="violet" subtitle="College-wide coverage" />
         </div>
 
-        {/* Status Distribution & Department Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-          {/* Status Breakdown (1 Col) */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center">
-              <TrendingUp className="w-4 h-4 mr-2 text-indigo-600" />
-              Application Funnel
-            </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+          <StatCard title="Departments" value={totalDepartments} icon={Building2} color="indigo" subtitle="Academic units" />
+          <StatCard title="Active Drives" value={activeJobs} icon={Briefcase} color="cyan" subtitle="Open job postings" />
+          <StatCard title="Upcoming Interviews" value={upcomingInterviewsCount} icon={CalendarClock} color="violet" subtitle="Shortlisted & Interview stage" />
+        </div>
 
-            <div className="space-y-3">
-              {Object.entries(statusBreakdown).map(([statusName, count]) => {
-                const percentage =
-                  totalApplications > 0
-                    ? Math.round((count / totalApplications) * 100)
-                    : 0;
-
-                return (
-                  <div key={statusName} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <StatusBadge status={statusName} />
-                      <span className="font-bold text-slate-700">
-                        {count} <span className="text-slate-400 font-normal">({percentage}%)</span>
-                      </span>
-                    </div>
-                    <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                      <div
-                        className="bg-indigo-600 h-full rounded-full transition-all duration-300"
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Department Placement Distribution (2 Cols) */}
+        {/* Charts Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+            <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center">
-                <Building className="w-4 h-4 mr-2 text-indigo-600" />
-                Department Student Distribution
+                <BarChart3 className="w-4 h-4 mr-2 text-indigo-600" />
+                Department Registration Progress
               </h3>
-              <Link
-                to="/admin/students"
-                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center"
-              >
-                View Directory &rarr;
+              <Link to="/admin/roster" className="text-xs font-bold text-indigo-600 hover:text-indigo-800">
+                Drill into Roster →
               </Link>
             </div>
+            {departmentComparison.length === 0 ? (
+              <p className="text-xs text-slate-500 py-12 text-center">No department data available yet.</p>
+            ) : (
+              <div className="h-64">
+                <Bar
+                  data={deptBarData}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+                    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+                  }}
+                />
+              </div>
+            )}
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {departmentStats.map((dept) => (
-                <div
-                  key={dept._id}
-                  className="p-4 rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-between"
-                >
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-800">{dept._id}</h4>
-                    <p className="text-[11px] text-slate-500">Registered candidates</p>
-                  </div>
-                  <span className="text-lg font-extrabold text-indigo-600 bg-white px-3 py-1 rounded-lg border border-slate-200">
-                    {dept.total}
-                  </span>
-                </div>
-              ))}
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4">
+              Registration Analytics
+            </h3>
+            {totalRoster === 0 ? (
+              <p className="text-xs text-slate-500 py-12 text-center">Import official student rosters to view registration analytics.</p>
+            ) : (
+              <div className="h-48 flex items-center justify-center">
+                <Doughnut
+                  data={regDoughnutData}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                  }}
+                />
+              </div>
+            )}
+            <div className="pt-4 border-t border-slate-100 flex justify-between text-xs text-slate-600">
+              <span>Selected Offers: <strong className="text-emerald-600">{statusBreakdown.Selected || 0}</strong></span>
+              <span>In Review: <strong className="text-indigo-600">{statusBreakdown['Under Review'] || 0}</strong></span>
             </div>
           </div>
         </div>
 
-        {/* Recent Applications Section */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        {/* Department Comparison Table */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-8">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
-              Recent Application Submissions
+              Department Comparison
             </h3>
-            <Link
-              to="/admin/applications"
-              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center"
-            >
-              All Applications ({totalApplications}) <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            <Link to="/admin/departments" className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center">
+              Manage Departments <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Link>
           </div>
-
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/75 text-slate-500 font-bold uppercase tracking-wider">
-                  <th className="py-3 px-4">Student</th>
-                  <th className="py-3 px-4">Job Role & Company</th>
-                  <th className="py-3 px-4">Applied Date</th>
-                  <th className="py-3 px-4 text-center">Status</th>
-                  <th className="py-3 px-4 text-right">Timeline</th>
+                  <th className="py-3 px-4">Department</th>
+                  <th className="py-3 px-4 text-center">Roster</th>
+                  <th className="py-3 px-4 text-center">Registered</th>
+                  <th className="py-3 px-4 text-center">Unregistered</th>
+                  <th className="py-3 px-4 text-center">Reg %</th>
+                  <th className="py-3 px-4 text-center">Applications</th>
+                  <th className="py-3 px-4 text-center">Selected</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
-                {recentApplications.map((app) => (
-                  <tr key={app._id} className="hover:bg-slate-50/70 transition-colors">
+                {departmentComparison.map((d) => (
+                  <tr key={d.departmentId} className="hover:bg-slate-50/70">
                     <td className="py-3 px-4">
-                      <p className="font-bold text-slate-900">{app.studentId?.name || 'Student'}</p>
-                      <p className="text-[11px] text-slate-500">
-                        {app.studentId?.rollNumber} • {app.studentId?.department}
-                      </p>
+                      <span className="font-bold text-slate-900">{d.department}</span>
+                      <span className="ml-2 text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">
+                        {d.departmentCode}
+                      </span>
                     </td>
-
-                    <td className="py-3 px-4">
-                      <p className="font-bold text-slate-800">{app.jobId?.title || 'Job'}</p>
-                      <p className="text-slate-500">{app.jobId?.company}</p>
-                    </td>
-
-                    <td className="py-3 px-4 text-slate-500">
-                      {new Date(app.appliedAt).toLocaleDateString()}
-                    </td>
-
-                    <td className="py-3 px-4 text-center">
-                      <StatusBadge status={app.status} />
-                    </td>
-
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTimelineApp(app)}
-                        className="inline-flex items-center text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition-colors"
-                      >
-                        <History className="w-3.5 h-3.5 mr-1" /> View
-                      </button>
-                    </td>
+                    <td className="py-3 px-4 text-center font-semibold">{d.totalRoster}</td>
+                    <td className="py-3 px-4 text-center text-emerald-700 font-bold">{d.registeredCount}</td>
+                    <td className="py-3 px-4 text-center text-amber-700 font-bold">{d.unregisteredCount}</td>
+                    <td className="py-3 px-4 text-center font-bold text-indigo-600">{d.registrationPercentage}%</td>
+                    <td className="py-3 px-4 text-center">{d.applicationsCount}</td>
+                    <td className="py-3 px-4 text-center font-bold text-emerald-600">{d.selectedCount}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </div>
-      </main>
 
-      {/* Timeline Modal */}
-      <Modal
-        isOpen={!!selectedTimelineApp}
-        onClose={() => setSelectedTimelineApp(null)}
-        title="Application Status History"
-      >
-        {selectedTimelineApp && (
-          <div>
-            <div className="mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <h4 className="text-base font-bold text-slate-900">
-                {selectedTimelineApp.jobId?.title}
-              </h4>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {selectedTimelineApp.jobId?.company} • Student:{' '}
-                {selectedTimelineApp.studentId?.name}
-              </p>
+        {/* Upcoming Interviews & Recent Admin Activities */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center">
+                <CalendarClock className="w-4 h-4 mr-2 text-indigo-600" />
+                Upcoming Interviews
+              </h3>
+              <Link to="/admin/applications" className="text-xs font-bold text-indigo-600 hover:text-indigo-800">
+                View All →
+              </Link>
             </div>
-
-            <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-              {selectedTimelineApp.statusHistory?.map((step, idx) => (
-                <div key={idx} className="relative">
-                  <div className="absolute -left-6 top-1 w-4 h-4 rounded-full border-2 border-white bg-indigo-600 ring-2 ring-indigo-100" />
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <StatusBadge status={step.status} />
-                      <span className="text-[11px] text-slate-400 font-medium">
-                        {new Date(step.date).toLocaleString()}
-                      </span>
+            {upcomingInterviews.length === 0 ? (
+              <p className="text-xs text-slate-500 py-8 text-center">No candidates currently in interview stage.</p>
+            ) : (
+              <div className="space-y-3">
+                {upcomingInterviews.map((item) => (
+                  <div key={item.id} className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/50 text-xs">
+                    <div>
+                      <p className="font-bold text-slate-900">{item.student_name} <span className="text-slate-400 font-normal">({item.roll_number})</span></p>
+                      <p className="text-slate-500">{item.job_title} • {item.company} • {item.department}</p>
                     </div>
-                    {step.remarks && (
-                      <p className="text-xs text-slate-600 mt-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                        {step.remarks}
-                      </p>
-                    )}
+                    <StatusBadge status={item.status} />
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
-        )}
-      </Modal>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center">
+              <Activity className="w-4 h-4 mr-2 text-indigo-600" />
+              Recent Admin Activities
+            </h3>
+            {recentAuditLogs.length === 0 ? (
+              <p className="text-xs text-slate-500 py-8 text-center">No recent administrative audit events.</p>
+            ) : (
+              <div className="space-y-3">
+                {recentAuditLogs.map((log) => (
+                  <div key={log.id} className="flex items-start justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/50 text-xs">
+                    <div>
+                      <p className="font-bold text-slate-800">{log.action.replace(/_/g, ' ')}</p>
+                      <p className="text-slate-500">
+                        By {log.actorName} {log.department ? `• ${log.department}` : ''}
+                      </p>
+                    </div>
+                    <span className="text-[11px] text-slate-400 whitespace-nowrap">
+                      {new Date(log.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
     </div>
   );
 };

@@ -15,9 +15,9 @@ const router = express.Router();
 router.get('/', optionalProtect, getJobs);
 router.get('/:id', optionalProtect, getJobById);
 
-// Admin-only management routes
-router.post('/', protect, authorize('ADMIN'), createJob);
-router.put('/:id', protect, authorize('ADMIN'), updateJob);
-router.delete('/:id', protect, authorize('ADMIN'), deleteJob);
+// Main Admin management routes
+router.post('/', protect, authorize('MAIN_ADMIN'), createJob);
+router.put('/:id', protect, authorize('MAIN_ADMIN'), updateJob);
+router.delete('/:id', protect, authorize('MAIN_ADMIN'), deleteJob);
 
 export default router;

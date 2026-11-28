@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 import {
   GraduationCap,
   LayoutDashboard,
@@ -9,11 +10,77 @@ import {
   User,
   LogOut,
   ShieldAlert,
+  CalendarClock,
+  Bell,
+  CheckCheck,
 } from 'lucide-react';
 
 const Navbar = () => {
-  const { user, logout, isAdmin } = useAuth();
+  const { user, logout, isAdmin, isMainAdmin, isDepartmentAdmin, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const fetchNotifications = async () => {
+    if (!isAuthenticated) return;
+    try {
+      const res = await api.get('/notifications');
+      if (res.data.success) {
+        setNotifications(res.data.data || []);
+        setUnreadCount(res.data.unreadCount || 0);
+      }
+    } catch {
+      // silent fail for polling
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+    const timer = setInterval(fetchNotifications, 30000);
+    return () => clearInterval(timer);
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleOpenNotification = async (n) => {
+    if (!n.isRead) {
+      try {
+        await api.put(`/notifications/${n.id}/read`);
+        setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
+        setUnreadCount((c) => Math.max(0, c - 1));
+      } catch {
+        // ignore
+      }
+    }
+    setNotifOpen(false);
+    if (n.link) navigate(n.link);
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await api.put('/notifications/read-all');
+      setNotifications((prev) => prev.map((x) => ({ ...x, isRead: true })));
+      setUnreadCount(0);
+    } catch {
+      // ignore
+    }
+  };
+
+  const homePath = isMainAdmin
+    ? '/admin/dashboard'
+    : isDepartmentAdmin
+    ? '/department/dashboard'
+    : '/dashboard';
 
   const handleLogout = () => {
     logout();
@@ -33,7 +100,7 @@ const Navbar = () => {
         <div className="flex items-center justify-between h-16">
           {/* Brand Logo */}
           <div className="flex items-center space-x-3">
-            <Link to={isAdmin ? '/admin' : '/dashboard'} className="flex items-center space-x-2.5">
+            <Link to={homePath} className="flex items-center space-x-2.5">
               <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
                 <GraduationCap className="w-5 h-5" />
               </div>
@@ -42,7 +109,7 @@ const Navbar = () => {
                   PlacementTracker
                 </span>
                 <span className="text-[10px] uppercase font-bold text-indigo-600 tracking-wider">
-                  {isAdmin ? 'Admin Portal' : 'Student Portal'}
+                  {isMainAdmin ? 'Main Admin' : isDepartmentAdmin ? 'Dept Admin' : 'Student Portal'}
                 </span>
               </div>
             </Link>
@@ -64,21 +131,91 @@ const Navbar = () => {
                   <FileCheck className="w-4 h-4 mr-1.5" />
                   Applications
                 </NavLink>
+                <NavLink to="/interviews" className={navLinkClasses}>
+                  <CalendarClock className="w-4 h-4 mr-1.5" />
+                  Interviews
+                </NavLink>
                 <NavLink to="/profile" className={navLinkClasses}>
                   <User className="w-4 h-4 mr-1.5" />
                   Profile
                 </NavLink>
               </>
             ) : (
-              <NavLink to="/admin" className={navLinkClasses}>
+              <NavLink to={homePath} className={navLinkClasses}>
                 <ShieldAlert className="w-4 h-4 mr-1.5 text-indigo-600" />
-                Admin Dashboard
+                {isMainAdmin ? 'Main Admin Dashboard' : 'Department Dashboard'}
               </NavLink>
             )}
           </nav>
 
-          {/* User Profile / Logout */}
+          {/* User Profile / Notifications / Logout */}
           <div className="flex items-center space-x-3">
+            {/* Notification Bell */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifOpen((o) => !o);
+                  if (!notifOpen) fetchNotifications();
+                }}
+                className="relative p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                title="Notifications"
+              >
+                <Bell className="w-5 h-5" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                      Notifications ({unreadCount} unread)
+                    </span>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleMarkAllRead}
+                        className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 inline-flex items-center"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5 mr-1" /> Mark all read
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                    {notifications.length === 0 ? (
+                      <p className="text-xs text-slate-500 text-center py-8">No notifications yet.</p>
+                    ) : (
+                      notifications.map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => handleOpenNotification(n)}
+                          className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors ${
+                            !n.isRead ? 'bg-indigo-50/40' : ''
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className={`text-xs ${!n.isRead ? 'font-extrabold text-slate-900' : 'font-semibold text-slate-700'}`}>
+                              {n.title}
+                            </p>
+                            {!n.isRead && <span className="w-2 h-2 rounded-full bg-indigo-600 mt-1 flex-shrink-0" />}
+                          </div>
+                          <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{n.message}</p>
+                          <p className="text-[10px] text-slate-400 mt-1">
+                            {new Date(n.createdAt).toLocaleString()}
+                          </p>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="hidden sm:flex flex-col text-right">
               <span className="text-xs font-bold text-slate-800 leading-tight">
                 {user?.name || 'User'}

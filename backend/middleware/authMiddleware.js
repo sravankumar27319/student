@@ -23,6 +23,13 @@ export const protect = async (req, res, next) => {
         });
       }
 
+      if (req.user.isActive === false) {
+        return res.status(403).json({
+          success: false,
+          message: 'Account has been deactivated. Contact the Main Administrator.',
+        });
+      }
+
       return next();
     } catch (error) {
       console.error('[AuthMiddleware] Token error:', error.message);

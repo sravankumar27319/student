@@ -14,6 +14,7 @@ export class UserDoc {
     this.phone = row.phone || '';
     this.college = row.college || '';
     this.department = row.department || '';
+    this.departmentId = row.department_id || null;
     this.rollNumber = row.roll_number || '';
     this.graduationYear = row.graduation_year ? Number(row.graduation_year) : null;
     this.cgpa = Number(row.cgpa || 0.0);
@@ -26,6 +27,7 @@ export class UserDoc {
       mimeType: null,
       uploadedAt: null,
     };
+    this.isActive = row.is_active !== undefined ? Boolean(row.is_active) : true;
     this.createdAt = row.created_at;
     this.updatedAt = row.updated_at;
     this._originalPassword = row.password;
@@ -54,13 +56,15 @@ export class UserDoc {
         phone = $5,
         college = $6,
         department = $7,
-        roll_number = $8,
-        graduation_year = $9,
-        cgpa = $10,
-        skills = $11,
-        resume = $12,
+        department_id = $8,
+        roll_number = $9,
+        graduation_year = $10,
+        cgpa = $11,
+        skills = $12,
+        resume = $13,
+        is_active = $14,
         updated_at = NOW()
-      WHERE id = $13
+      WHERE id = $15
       RETURNING *
     `;
 
@@ -72,11 +76,13 @@ export class UserDoc {
       this.phone || '',
       this.college || '',
       this.department || '',
+      this.departmentId || null,
       this.rollNumber || '',
       this.graduationYear,
       this.cgpa,
       JSON.stringify(this.skills || []),
       JSON.stringify(this.resume || {}),
+      this.isActive !== undefined ? Boolean(this.isActive) : true,
       this.id,
     ];
 
@@ -97,11 +103,13 @@ export class UserDoc {
       phone: this.phone,
       college: this.college,
       department: this.department,
+      departmentId: this.departmentId,
       rollNumber: this.rollNumber,
       graduationYear: this.graduationYear,
       cgpa: this.cgpa,
       skills: this.skills,
       resume: this.resume,
+      isActive: this.isActive,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt,
     };
@@ -218,13 +226,15 @@ export const User = {
         phone,
         college,
         department,
+        department_id,
         roll_number,
         graduation_year,
         cgpa,
         skills,
-        resume
+        resume,
+        is_active
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
       RETURNING *
     `;
 
@@ -236,11 +246,13 @@ export const User = {
       userData.phone || '',
       userData.college || '',
       userData.department || '',
+      userData.departmentId || null,
       userData.rollNumber || '',
       userData.graduationYear ? Number(userData.graduationYear) : null,
       userData.cgpa !== undefined ? Number(userData.cgpa) : 0.0,
       JSON.stringify(userData.skills || []),
       JSON.stringify(userData.resume || {}),
+      userData.isActive !== undefined ? Boolean(userData.isActive) : true,
     ];
 
     const res = await query(sql, values);
@@ -254,6 +266,10 @@ export const User = {
     if (conditions.email) {
       params.push(typeof conditions.email === 'string' ? conditions.email.toLowerCase().trim() : conditions.email);
       where.push(`LOWER(email) = LOWER($${params.length})`);
+    }
+    if (conditions.rollNumber) {
+      params.push(String(conditions.rollNumber).trim());
+      where.push(`LOWER(TRIM(roll_number)) = LOWER(TRIM($${params.length}))`);
     }
     if (conditions._id || conditions.id) {
       params.push(conditions._id || conditions.id);

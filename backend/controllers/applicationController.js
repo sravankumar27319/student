@@ -1,6 +1,7 @@
 import { Application } from '../models/Application.js';
 import { Job } from '../models/Job.js';
 import { User } from '../models/User.js';
+import { AuditLog } from '../models/AuditLog.js';
 import { emailService } from '../services/emailService.js';
 
 export const applyForJob = async (req, res) => {
@@ -166,11 +167,14 @@ export const getApplicationById = async (req, res) => {
       });
     }
 
-    // Role security check
-    if (
-      req.user.role !== 'ADMIN' &&
-      application.studentId._id.toString() !== req.user._id.toString()
-    ) {
+    // Role & department security check
+    const isMainAdmin = req.user.role === 'MAIN_ADMIN';
+    const isDeptAdmin =
+      req.user.role === 'DEPARTMENT_ADMIN' &&
+      application.studentId?.department === req.user.department;
+    const isOwner = application.studentId?._id?.toString() === req.user._id.toString();
+
+    if (!isMainAdmin && !isDeptAdmin && !isOwner) {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to view this application',
@@ -193,6 +197,8 @@ export const getApplicationById = async (req, res) => {
 export const getAllApplications = async (req, res) => {
   try {
     const { jobId, status, department, search, page = 1, limit = 15 } = req.query;
+    // Derive department scope from authenticated DEPARTMENT_ADMIN (never trust query param)
+    const effectiveDepartment = req.departmentScope || department;
 
     const query = {};
     if (jobId) query.jobId = jobId;
@@ -209,8 +215,8 @@ export const getAllApplications = async (req, res) => {
 
     let applications = await applicationsQuery;
 
-    // Filter by student search or department if requested in query
-    if (search || department) {
+    // Filter by student search or department if requested in query or enforced by scope
+    if (search || effectiveDepartment) {
       applications = applications.filter((app) => {
         if (!app.studentId) return false;
         const matchesSearch = !search || 
@@ -220,7 +226,7 @@ export const getAllApplications = async (req, res) => {
           app.jobId?.title?.toLowerCase().includes(search.toLowerCase()) ||
           app.jobId?.company?.toLowerCase().includes(search.toLowerCase());
         
-        const matchesDept = !department || app.studentId.department === department;
+        const matchesDept = !effectiveDepartment || app.studentId.department === effectiveDepartment;
         return matchesSearch && matchesDept;
       });
     }
@@ -278,7 +284,18 @@ export const updateApplicationStatus = async (req, res) => {
       });
     }
 
+    if (
+      req.departmentScope &&
+      application.studentId?.department !== req.departmentScope
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to update applications outside your assigned department',
+      });
+    }
+
     // Push new status to history
+    const previousStatus = application.status;
     application.status = status;
     application.statusHistory.push({
       status,
@@ -287,6 +304,17 @@ export const updateApplicationStatus = async (req, res) => {
     });
 
     await application.save();
+
+    await AuditLog.record({
+      actorId: req.user._id,
+      actorRole: req.user.role,
+      action: 'UPDATE_APPLICATION_STATUS',
+      targetType: 'APPLICATION',
+      targetId: application.id,
+      department: application.studentId?.department || '',
+      details: { previousStatus, newStatus: status, remarks },
+      ipAddress: req.ip,
+    });
 
     // Trigger status update email
     if (application.studentId && application.jobId) {
