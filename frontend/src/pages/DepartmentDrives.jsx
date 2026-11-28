@@ -32,7 +32,7 @@ const DepartmentDrives = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex">
       <DeptSidebar />
-      <main className="ml-64 flex-1 p-8 max-w-7xl">
+      <main className="flex-1 min-w-0 lg:ml-64 pt-20 lg:pt-8 px-4 sm:px-6 lg:px-8 pb-8 max-w-7xl w-full">
         <div className="mb-8">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Eligible Placement Drives

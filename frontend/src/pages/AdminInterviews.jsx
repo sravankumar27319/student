@@ -462,7 +462,7 @@ const AdminInterviews = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex">
       <ActiveSidebar />
-      <main className="ml-64 flex-1 p-8 max-w-7xl">
+      <main className="flex-1 min-w-0 lg:ml-64 pt-20 lg:pt-8 px-4 sm:px-6 lg:px-8 pb-8 max-w-7xl w-full">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -539,7 +539,7 @@ const AdminInterviews = () => {
         </div>
 
         {/* Tabs */}
-        <div className="flex space-x-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           {[
             { key: 'drives', label: 'Drives & Rounds', icon: CalendarClock },
             { key: 'calendar', label: 'Interview Calendar', icon: Calendar },

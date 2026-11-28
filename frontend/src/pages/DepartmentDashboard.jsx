@@ -49,7 +49,7 @@ const DepartmentDashboard = () => {
     return (
       <div className="min-h-screen bg-slate-50 flex">
         <DeptSidebar />
-        <div className="ml-64 flex-1 p-8">
+        <div className="flex-1 min-w-0 lg:ml-64 pt-20 lg:pt-8 px-4 sm:px-6 lg:px-8 pb-8 w-full">
           <LoadingSpinner text="Loading department placement overview..." />
         </div>
       </div>
@@ -60,7 +60,7 @@ const DepartmentDashboard = () => {
     return (
       <div className="min-h-screen bg-slate-50 flex">
         <DeptSidebar />
-        <div className="ml-64 flex-1 p-8">
+        <div className="flex-1 min-w-0 lg:ml-64 pt-20 lg:pt-8 px-4 sm:px-6 lg:px-8 pb-8 w-full">
           <ErrorMessage message={error} onRetry={fetchStats} />
         </div>
       </div>
@@ -95,7 +95,7 @@ const DepartmentDashboard = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex">
       <DeptSidebar />
-      <main className="ml-64 flex-1 p-8 max-w-7xl">
+      <main className="flex-1 min-w-0 lg:ml-64 pt-20 lg:pt-8 px-4 sm:px-6 lg:px-8 pb-8 max-w-7xl w-full">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold mb-2">
