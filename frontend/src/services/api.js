@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const backendOrigin = import.meta.env.VITE_API_URL
-  ? import.meta.env.VITE_API_URL.replace(/\/$/, '')
+  ? import.meta.env.VITE_API_URL.trim().replace(/\/+$/, '').replace(/\/api$/i, '')
   : '';
 
 const apiBase = backendOrigin ? `${backendOrigin}/api` : '/api';
