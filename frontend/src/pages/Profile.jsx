@@ -182,8 +182,12 @@ const Profile = () => {
                         onChange={handleChange}
                         className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       >
+                        <option value="Computer Science & Engineering">Computer Science & Engineering (CSE)</option>
+                        <option value="Electronics & Communication Engineering">Electronics & Communication Engineering (ECE)</option>
+                        <option value="Electrical & Electronics Engineering">Electrical & Electronics Engineering (EEE)</option>
+                        <option value="Information Technology">Information Technology (IT)</option>
+                        <option value="Artificial Intelligence & Machine Learning">Artificial Intelligence & Machine Learning (AIML)</option>
                         <option value="Computer Science">Computer Science</option>
-                        <option value="Information Technology">Information Technology</option>
                         <option value="Electronics & Communication">Electronics & Communication</option>
                         <option value="Data Science">Data Science</option>
                         <option value="Mechanical Engineering">Mechanical Engineering</option>

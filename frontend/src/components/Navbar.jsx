@@ -226,18 +226,39 @@ const Navbar = () => {
               )}
             </div>
 
-            <div className="hidden sm:flex flex-col text-right">
-              <span className="text-xs font-bold text-slate-800 leading-tight">
-                {user?.name || 'User'}
-              </span>
-              <span className="text-[11px] text-slate-500">
-                {user?.department || (isAdmin ? 'Placement Cell' : 'Student')}
-              </span>
-            </div>
-
-            <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs uppercase border border-indigo-200">
-              {user?.name ? user.name.charAt(0) : 'U'}
-            </div>
+            {!isAdmin ? (
+              <Link
+                to="/profile"
+                title="Open Profile"
+                className="flex items-center space-x-2.5 rounded-xl px-1.5 py-1 hover:bg-slate-100 transition-colors"
+              >
+                <div className="hidden sm:flex flex-col text-right">
+                  <span className="text-xs font-bold text-slate-800 leading-tight">
+                    {user?.name || 'User'}
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    {user?.department || 'Student'}
+                  </span>
+                </div>
+                <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs uppercase border border-indigo-200">
+                  {user?.name ? user.name.charAt(0) : 'U'}
+                </div>
+              </Link>
+            ) : (
+              <div className="flex items-center space-x-2.5">
+                <div className="hidden sm:flex flex-col text-right">
+                  <span className="text-xs font-bold text-slate-800 leading-tight">
+                    {user?.name || 'User'}
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    {user?.department || 'Placement Cell'}
+                  </span>
+                </div>
+                <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs uppercase border border-indigo-200">
+                  {user?.name ? user.name.charAt(0) : 'U'}
+                </div>
+              </div>
+            )}
 
             <button
               onClick={handleLogout}
