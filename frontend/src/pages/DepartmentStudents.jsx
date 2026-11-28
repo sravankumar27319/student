@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../services/api';
+import api, { resolveApiUrl } from '../services/api';
 import DeptSidebar from '../components/DeptSidebar';
 import StatCard from '../components/StatCard';
 import SearchBar from '../components/SearchBar';

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import { resolveApiUrl } from '../services/api';
 import {
   User,
   Mail,
@@ -326,7 +327,7 @@ const Profile = () => {
 
                   <div className="flex gap-2">
                     <a
-                      href={resume.url}
+                      href={resolveApiUrl(resume.url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-sm transition-colors"

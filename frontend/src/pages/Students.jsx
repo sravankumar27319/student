@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../services/api';
+import api, { resolveApiUrl } from '../services/api';
 import Sidebar from '../components/Sidebar';
 import SearchBar from '../components/SearchBar';
 import Pagination from '../components/Pagination';
@@ -276,7 +276,7 @@ const Students = () => {
                 </p>
                 {selectedStudent.resume && selectedStudent.resume.url ? (
                   <a
-                    href={selectedStudent.resume.url}
+                    href={resolveApiUrl(selectedStudent.resume.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors"

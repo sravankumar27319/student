@@ -10,15 +10,18 @@ dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const connectionString =
   process.env.DATABASE_URL ||
-  process.env.POSTGRES_URL ||
-  'postgresql://neondb_owner:npg_n9KQwxRV0Cac@ep-super-boat-b537p6nq-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require';
+  process.env.POSTGRES_URL;
+
+if (!connectionString) {
+  throw new Error('[PostgreSQL] DATABASE_URL environment variable is required.');
+}
 
 export const pool = new pg.Pool({
   connectionString,
   ssl: {
     rejectUnauthorized: false,
   },
-  max: 20,
+  max: process.env.VERCEL ? 5 : 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,
 });
@@ -309,16 +312,23 @@ export const initTables = async () => {
   `);
 };
 
+let tablesInitialized = false;
+
 export const connectDB = async () => {
+  if (tablesInitialized) return;
   try {
     const client = await pool.connect();
     const res = await client.query('SELECT NOW()');
     client.release();
     console.log(`[PostgreSQL] Connected successfully to Neon DB at: ${res.rows[0].now}`);
     await initTables();
+    tablesInitialized = true;
     console.log('[PostgreSQL] Database tables and indexes verified/created successfully.');
   } catch (error) {
     console.error(`[PostgreSQL] Connection error: ${error.message}`);
-    process.exit(1);
+    if (!process.env.VERCEL) {
+      process.exit(1);
+    }
+    throw error;
   }
 };

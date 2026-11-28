@@ -1,5 +1,6 @@
 import React from 'react';
 import StatusBadge from './StatusBadge';
+import { resolveApiUrl } from '../services/api';
 import { FileText, ExternalLink, MoreVertical, History, User } from 'lucide-react';
 
 const ApplicationTable = ({
@@ -87,7 +88,7 @@ const ApplicationTable = ({
                 <td className="py-3.5 px-4 whitespace-nowrap">
                   {app.resume && app.resume.url ? (
                     <a
-                      href={app.resume.url}
+                      href={resolveApiUrl(app.resume.url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-md transition-colors"

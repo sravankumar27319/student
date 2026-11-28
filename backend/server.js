@@ -7,7 +7,7 @@ import rateLimit from 'express-rate-limit';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-import { connectDB } from './config/db.js';
+import { connectDB, query } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
 import jobRoutes from './routes/jobRoutes.js';
@@ -34,23 +34,38 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' }
 }));
 
-const allowedOrigins = [
-  process.env.CLIENT_URL || 'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  'http://localhost:3000',
-  'http://127.0.0.1:3000'
-];
+const envOrigins = [
+  process.env.CLIENT_URL,
+  process.env.FRONTEND_URL,
+]
+  .filter(Boolean)
+  .flatMap((v) => v.split(',').map((s) => s.trim().replace(/\/$/, '')))
+  .filter(Boolean);
+
+const devOrigins =
+  process.env.NODE_ENV !== 'production'
+    ? ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000', 'http://127.0.0.1:3000']
+    : [];
+
+const allowedOrigins = Array.from(new Set([...envOrigins, ...devOrigins]));
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // allow requests with no origin (like mobile apps or curl)
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests with no origin (curl, server-to-server, mobile apps)
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/$/, '');
+      if (allowedOrigins.includes(normalized)) {
         return callback(null, true);
       }
-      return callback(null, true); // Allow dev access smoothly
+      if (process.env.NODE_ENV !== 'production') {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS policy: origin '${origin}' is not allowed`));
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
 
@@ -86,13 +101,24 @@ app.use('/api/notifications', notificationRoutes);
 // Static uploads folder
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Health check route
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    status: 'online',
-    system: 'Student Placement Tracker API',
-    timestamp: new Date().toISOString(),
-  });
+// Health check route (verifies API and Neon DB without exposing credentials)
+app.get('/api/health', async (req, res) => {
+  try {
+    await query('SELECT 1');
+    return res.status(200).json({
+      status: 'online',
+      database: 'connected',
+      system: 'Student Placement Tracker API',
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    return res.status(503).json({
+      status: 'degraded',
+      database: 'disconnected',
+      system: 'Student Placement Tracker API',
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 // 404 Handler
