@@ -138,3 +138,14 @@ npm run dev:frontend
 
 1. **Backend Project:** Set Root Directory to `backend`, configure `DATABASE_URL`, `JWT_SECRET`, `CLIENT_URL` (your frontend Vercel URL), and `NODE_ENV=production`.
 2. **Frontend Project:** Set Root Directory to `frontend` (`Vite` preset), configure `VITE_API_URL` (your backend Vercel URL, without trailing `/api`), and redeploy.
+
+---
+
+## CI/CD & Docker
+
+This project includes GitHub Actions CI workflows and production Dockerfiles:
+- **CI Pipeline:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (Node.js 20 dependency caching, syntax/lint/test/build checks, Docker Compose validation)
+- **Docker Build:** [`.github/workflows/docker-build.yml`](.github/workflows/docker-build.yml) (Buildx multi-stage builds for `backend/Dockerfile` and `frontend/Dockerfile` with commit SHA tagging)
+- **Local Container Stack:** [`docker-compose.yml`](docker-compose.yml)
+
+See [docs/CI_CD.md](docs/CI_CD.md) for architecture details, triggers, secrets configuration, monitoring, and troubleshooting.
