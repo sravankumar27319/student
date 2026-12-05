@@ -7,17 +7,14 @@ import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import { useAuth } from '../context/AuthContext';
 import {
-  Building,
   MapPin,
   DollarSign,
-  Calendar,
   Briefcase,
   CheckCircle2,
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Clock,
-  ShieldCheck,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 

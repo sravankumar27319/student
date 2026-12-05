@@ -7,10 +7,7 @@ import StatusBadge from '../components/StatusBadge';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import {
-  CalendarClock,
   Clock,
-  CheckCircle2,
-  Award,
   MapPin,
   ArrowRight,
   ListChecks,
@@ -119,11 +116,11 @@ const StudentInterviews = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-          <StatCard title="Upcoming" value={upcoming.length} icon={Clock} color="indigo" />
-          <StatCard title="Total Assigned" value={interviews.length} icon={CalendarClock} color="cyan" />
-          <StatCard title="Completed / Past" value={completed.length} icon={CheckCircle2} color="violet" />
-          <StatCard title="Results Published" value={publishedResultsCount} icon={Award} color="green" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-8">
+          <StatCard title="Upcoming" value={upcoming.length} color="indigo" />
+          <StatCard title="Total Assigned" value={interviews.length} color="cyan" />
+          <StatCard title="Completed / Past" value={completed.length} color="violet" />
+          <StatCard title="Results Published" value={publishedResultsCount} color="green" />
         </div>
 
         {/* Tabs */}

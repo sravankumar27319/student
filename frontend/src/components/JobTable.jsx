@@ -1,5 +1,5 @@
 import React from 'react';
-import { Edit2, Trash2, ToggleLeft, ToggleRight, Eye } from 'lucide-react';
+import { Edit2, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const JobTable = ({ jobs, onEdit, onDelete, onToggleStatus }) => {

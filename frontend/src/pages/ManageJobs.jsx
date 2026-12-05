@@ -7,7 +7,7 @@ import Pagination from '../components/Pagination';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import Modal from '../components/Modal';
-import { Plus, Briefcase, Trash2, CheckCircle2 } from 'lucide-react';
+import { Plus, Briefcase } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const initialJobForm = {

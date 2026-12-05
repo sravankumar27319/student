@@ -4,7 +4,7 @@ import api from '../services/api';
 import Sidebar from '../components/Sidebar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
-import { Building2, Plus, Users, UserCog, Edit2, Eye, UserPlus } from 'lucide-react';
+import { Building2, Plus, Edit2, Eye, UserPlus } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const AdminDepartments = () => {

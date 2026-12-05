@@ -13,10 +13,7 @@ import {
   FileText,
   Mail,
   Phone,
-  BookOpen,
-  Award,
   CheckCircle2,
-  ExternalLink,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 

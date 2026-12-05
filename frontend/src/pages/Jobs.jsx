@@ -8,7 +8,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import Modal from '../components/Modal';
 import { useAuth } from '../context/AuthContext';
-import { Filter, SlidersHorizontal, ArrowUpDown, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Filter, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const Jobs = () => {

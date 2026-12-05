@@ -18,16 +18,8 @@ import StatusBadge from '../components/StatusBadge';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import {
-  Users,
-  UserCheck,
-  UserX,
-  Percent,
-  Building2,
   Briefcase,
-  CalendarClock,
   ArrowRight,
-  Activity,
-  BarChart3,
 } from 'lucide-react';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend);
@@ -152,24 +144,23 @@ const AdminDashboard = () => {
 
         {/* Top KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-          <StatCard title="Official Roster" value={totalRoster} icon={Users} color="indigo" subtitle="Across all departments" />
-          <StatCard title="Registered" value={registeredStudents} icon={UserCheck} color="green" subtitle="Active student accounts" />
-          <StatCard title="Not Registered" value={unregisteredStudents} icon={UserX} color="amber" subtitle="Pending onboarding" />
-          <StatCard title="Registration %" value={`${registrationPercentage}%`} icon={Percent} color="violet" subtitle="College-wide coverage" />
+          <StatCard title="Official Roster" value={totalRoster} color="indigo" subtitle="Across all departments" />
+          <StatCard title="Registered" value={registeredStudents} color="green" subtitle="Active student accounts" />
+          <StatCard title="Not Registered" value={unregisteredStudents} color="amber" subtitle="Pending onboarding" />
+          <StatCard title="Registration %" value={`${registrationPercentage}%`} color="violet" subtitle="College-wide coverage" />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
-          <StatCard title="Departments" value={totalDepartments} icon={Building2} color="indigo" subtitle="Academic units" />
-          <StatCard title="Active Drives" value={activeJobs} icon={Briefcase} color="cyan" subtitle="Open job postings" />
-          <StatCard title="Upcoming Interviews" value={upcomingInterviewsCount} icon={CalendarClock} color="violet" subtitle="Shortlisted & Interview stage" />
+          <StatCard title="Departments" value={totalDepartments} color="indigo" subtitle="Academic units" />
+          <StatCard title="Active Drives" value={activeJobs} color="cyan" subtitle="Open job postings" />
+          <StatCard title="Upcoming Interviews" value={upcomingInterviewsCount} color="violet" subtitle="Shortlisted & Interview stage" />
         </div>
 
         {/* Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center">
-                <BarChart3 className="w-4 h-4 mr-2 text-indigo-600" />
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
                 Department Registration Progress
               </h3>
               <Link to="/admin/roster" className="text-xs font-bold text-indigo-600 hover:text-indigo-800">
@@ -268,8 +259,7 @@ const AdminDashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center">
-                <CalendarClock className="w-4 h-4 mr-2 text-indigo-600" />
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
                 Upcoming Interviews
               </h3>
               <Link to="/admin/applications" className="text-xs font-bold text-indigo-600 hover:text-indigo-800">
@@ -294,8 +284,7 @@ const AdminDashboard = () => {
           </div>
 
           <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center">
-              <Activity className="w-4 h-4 mr-2 text-indigo-600" />
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4 pb-2 border-b border-slate-100">
               Recent Admin Activities
             </h3>
             {recentAuditLogs.length === 0 ? (

@@ -9,10 +9,6 @@ import EmptyState from '../components/EmptyState';
 import Modal from '../components/Modal';
 import RosterImportModal from '../components/RosterImportModal';
 import {
-  Users,
-  UserCheck,
-  UserX,
-  Percent,
   Upload,
   Download,
   Mail,
@@ -172,19 +168,18 @@ const DepartmentStudents = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-          <StatCard title="Total Roster" value={stats.totalRoster || 0} icon={Users} color="indigo" />
-          <StatCard title="Registered" value={stats.registeredCount || 0} icon={UserCheck} color="green" />
-          <StatCard title="Not Registered" value={stats.unregisteredCount || 0} icon={UserX} color="amber" />
+          <StatCard title="Total Roster" value={stats.totalRoster || 0} color="indigo" />
+          <StatCard title="Registered" value={stats.registeredCount || 0} color="green" />
+          <StatCard title="Not Registered" value={stats.unregisteredCount || 0} color="amber" />
           <StatCard
             title="Registration %"
             value={`${stats.registrationPercentage || 0}%`}
-            icon={Percent}
             color="violet"
           />
         </div>
 
         {/* Tabs */}
-        <div className="flex space-x-2 mb-4">
+        <div className="flex flex-wrap gap-2 mb-4">
           {[
             { key: 'all', label: `All Students (${stats.totalRoster || 0})` },
             { key: 'registered', label: `Registered (${stats.registeredCount || 0})` },

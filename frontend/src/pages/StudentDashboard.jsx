@@ -9,11 +9,6 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import Modal from '../components/Modal';
 import {
-  FileCheck,
-  Award,
-  Video,
-  CheckCircle,
-  Briefcase,
   ArrowRight,
   UploadCloud,
   Clock,
@@ -111,30 +106,10 @@ const StudentDashboard = () => {
 
         {/* Metrics Cards Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
-          <StatCard
-            title="Applied"
-            value={totalApplied}
-            icon={FileCheck}
-            color="indigo"
-          />
-          <StatCard
-            title="Shortlisted"
-            value={totalShortlisted}
-            icon={Award}
-            color="violet"
-          />
-          <StatCard
-            title="Interviews"
-            value={totalInterviews}
-            icon={Video}
-            color="cyan"
-          />
-          <StatCard
-            title="Selected"
-            value={totalSelected}
-            icon={CheckCircle}
-            color="green"
-          />
+          <StatCard title="Applied" value={totalApplied} color="indigo" />
+          <StatCard title="Shortlisted" value={totalShortlisted} color="violet" />
+          <StatCard title="Interviews" value={totalInterviews} color="cyan" />
+          <StatCard title="Selected" value={totalSelected} color="green" />
         </div>
 
         {/* Main Content Grid: Recent Applications & Job Recommendations */}

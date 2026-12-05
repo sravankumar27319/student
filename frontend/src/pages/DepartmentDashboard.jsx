@@ -11,13 +11,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import {
   Users,
-  UserCheck,
-  UserX,
-  Percent,
-  Briefcase,
-  CalendarClock,
   ArrowRight,
-  Clock,
 } from 'lucide-react';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -118,12 +112,12 @@ const DepartmentDashboard = () => {
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
-          <StatCard title="Total Dept Students" value={totalRoster} icon={Users} color="indigo" subtitle="Official roster" />
-          <StatCard title="Registered" value={registeredStudents} icon={UserCheck} color="green" subtitle="Portal accounts created" />
-          <StatCard title="Not Registered" value={unregisteredStudents} icon={UserX} color="amber" subtitle="Pending registration" />
-          <StatCard title="Registration %" value={`${registrationPercentage}%`} icon={Percent} color="violet" subtitle="Department coverage" />
-          <StatCard title="Active Drives" value={activeDrives} icon={Briefcase} color="cyan" subtitle="Eligible for department" />
-          <StatCard title="Upcoming Interviews" value={upcomingInterviewsCount} icon={CalendarClock} color="indigo" subtitle="Shortlisted & Interview" />
+          <StatCard title="Total Dept Students" value={totalRoster} color="indigo" subtitle="Official roster" />
+          <StatCard title="Registered" value={registeredStudents} color="green" subtitle="Portal accounts created" />
+          <StatCard title="Not Registered" value={unregisteredStudents} color="amber" subtitle="Pending registration" />
+          <StatCard title="Registration %" value={`${registrationPercentage}%`} color="violet" subtitle="Department coverage" />
+          <StatCard title="Active Drives" value={activeDrives} color="cyan" subtitle="Eligible for department" />
+          <StatCard title="Upcoming Interviews" value={upcomingInterviewsCount} color="indigo" subtitle="Shortlisted & Interview" />
         </div>
 
         {/* Registration Progress + Unregistered Preview + Recent Registrations */}
@@ -177,7 +171,7 @@ const DepartmentDashboard = () => {
                       <p className="text-[11px] text-slate-500">{st.rollNumber} • Sec {st.section}</p>
                     </div>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                      <Clock className="w-3 h-3 mr-1" /> Pending
+                      Pending
                     </span>
                   </div>
                 ))}

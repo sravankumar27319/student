@@ -3,17 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import { resolveApiUrl } from '../services/api';
 import {
-  User,
-  Mail,
-  Phone,
-  Building,
-  BookOpen,
-  Hash,
-  Award,
   Upload,
-  FileText,
   CheckCircle2,
-  Trash2,
   ExternalLink,
   Save,
   Plus,
@@ -103,8 +94,7 @@ const Profile = () => {
             <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
               <form onSubmit={handleProfileSubmit} className="space-y-6">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center">
-                    <User className="w-4 h-4 mr-2 text-indigo-600" />
+                  <h3 className="text-base font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">
                     Personal & Contact Information
                   </h3>
 
@@ -166,8 +156,7 @@ const Profile = () => {
 
                 {/* Academic Information */}
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center">
-                    <BookOpen className="w-4 h-4 mr-2 text-indigo-600" />
+                  <h3 className="text-base font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">
                     Academic Records
                   </h3>
 
@@ -241,8 +230,7 @@ const Profile = () => {
 
                 {/* Skills Management */}
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center">
-                    <Award className="w-4 h-4 mr-2 text-indigo-600" />
+                  <h3 className="text-base font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">
                     Technical Skills & Competencies
                   </h3>
 
@@ -309,8 +297,7 @@ const Profile = () => {
           {/* Right Column: Resume Management */}
           <div className="space-y-6">
             <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
-              <h3 className="text-base font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center">
-                <FileText className="w-4 h-4 mr-2 text-indigo-600" />
+              <h3 className="text-base font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">
                 Resume Document
               </h3>
 

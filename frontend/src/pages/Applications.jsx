@@ -6,7 +6,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import Modal from '../components/Modal';
 import StatusBadge from '../components/StatusBadge';
-import { FileCheck, Search, Filter, History, Clock } from 'lucide-react';
+import { FileCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const Applications = () => {

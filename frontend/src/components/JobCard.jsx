@@ -4,7 +4,6 @@ import {
   Briefcase,
   MapPin,
   DollarSign,
-  Calendar,
   CheckCircle2,
   AlertTriangle,
   Clock,

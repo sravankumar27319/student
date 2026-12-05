@@ -4,7 +4,6 @@ import Sidebar from '../components/Sidebar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
 import {
-  UserCog,
   Plus,
   ShieldCheck,
   Power,

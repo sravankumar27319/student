@@ -3,13 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   GraduationCap,
-  Lock,
-  Mail,
-  Hash,
-  Building2,
   ArrowRight,
-  ShieldCheck,
-  UserCheck,
 } from 'lucide-react';
 
 const DEPARTMENTS = [
@@ -107,42 +101,32 @@ const Login = () => {
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                   Roll Number *
                 </label>
-                <div className="relative rounded-xl shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Hash className="h-4 w-4" />
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    value={rollNumber}
-                    onChange={(e) => setRollNumber(e.target.value.toUpperCase())}
-                    placeholder="23A91A6101"
-                    className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 uppercase placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
+                <input
+                  type="text"
+                  required
+                  value={rollNumber}
+                  onChange={(e) => setRollNumber(e.target.value.toUpperCase())}
+                  placeholder="23A91A6101"
+                  className="block w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 uppercase placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
               </div>
             ) : (
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                   {loginType === 'DEPARTMENT_ADMIN' ? 'Admin Login ID *' : 'Admin Email *'}
                 </label>
-                <div className="relative rounded-xl shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Mail className="h-4 w-4" />
-                  </div>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={
-                      loginType === 'DEPARTMENT_ADMIN'
-                        ? 'cse.admin@university.edu'
-                        : 'admin@university.edu'
-                    }
-                    className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={
+                    loginType === 'DEPARTMENT_ADMIN'
+                      ? 'cse.admin@university.edu'
+                      : 'admin@university.edu'
+                  }
+                  className="block w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
               </div>
             )}
 
@@ -151,23 +135,18 @@ const Login = () => {
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                   Department *
                 </label>
-                <div className="relative rounded-xl shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Building2 className="h-4 w-4" />
-                  </div>
-                  <select
-                    required
-                    value={department}
-                    onChange={(e) => setDepartment(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  >
-                    {DEPARTMENTS.map((d) => (
-                      <option key={d.code} value={d.code}>
-                        {d.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <select
+                  required
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  className="block w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  {DEPARTMENTS.map((d) => (
+                    <option key={d.code} value={d.code}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
 
@@ -175,19 +154,14 @@ const Login = () => {
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                 Password *
               </label>
-              <div className="relative rounded-xl shadow-sm">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Lock className="h-4 w-4" />
-                </div>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="block w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
             </div>
 
             <button
@@ -210,7 +184,7 @@ const Login = () => {
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center mb-3">
               Quick Demo Fill
             </p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -220,7 +194,6 @@ const Login = () => {
                 }}
                 className="flex items-center justify-center p-2 bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-xl text-[11px] font-semibold text-slate-700"
               >
-                <ShieldCheck className="w-3.5 h-3.5 mr-1 text-indigo-600" />
                 Main Admin
               </button>
 
@@ -234,7 +207,6 @@ const Login = () => {
                 }}
                 className="flex items-center justify-center p-2 bg-slate-50 hover:bg-violet-50 border border-slate-200 rounded-xl text-[11px] font-semibold text-slate-700"
               >
-                <ShieldCheck className="w-3.5 h-3.5 mr-1 text-violet-600" />
                 CSE Admin
               </button>
 
@@ -248,7 +220,6 @@ const Login = () => {
                 }}
                 className="flex items-center justify-center p-2 bg-slate-50 hover:bg-emerald-50 border border-slate-200 rounded-xl text-[11px] font-semibold text-slate-700"
               >
-                <UserCheck className="w-3.5 h-3.5 mr-1 text-emerald-600" />
                 Student
               </button>
             </div>

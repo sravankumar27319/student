@@ -1,7 +1,7 @@
 import React from 'react';
 import StatusBadge from './StatusBadge';
 import { resolveApiUrl } from '../services/api';
-import { FileText, ExternalLink, MoreVertical, History, User } from 'lucide-react';
+import { FileText, History } from 'lucide-react';
 
 const ApplicationTable = ({
   applications,

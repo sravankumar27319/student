@@ -22,9 +22,6 @@ import {
   MapPin,
   ArrowUp,
   ArrowDown,
-  Clock,
-  Activity,
-  AlertCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -482,13 +479,13 @@ const AdminInterviews = () => {
         </div>
 
         {/* 6 Real-Data Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
-          <StatCard title="Drives" value={stats?.totalDrives ?? drives.length} icon={CalendarClock} color="indigo" />
-          <StatCard title="Upcoming" value={stats?.upcomingInterviews ?? 0} icon={Clock} color="cyan" />
-          <StatCard title="Completed" value={stats?.completedInterviews ?? 0} icon={CheckCircle2} color="green" />
-          <StatCard title="Drafts" value={stats?.draftSchedules ?? 0} icon={Edit2} color="slate" />
-          <StatCard title="Participants" value={stats?.totalParticipants ?? 0} icon={Users} color="violet" />
-          <StatCard title="Pending Results" value={stats?.pendingResults ?? 0} icon={AlertCircle} color="amber" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+          <StatCard title="Drives" value={stats?.totalDrives ?? drives.length} color="indigo" />
+          <StatCard title="Upcoming" value={stats?.upcomingInterviews ?? 0} color="cyan" />
+          <StatCard title="Completed" value={stats?.completedInterviews ?? 0} color="green" />
+          <StatCard title="Drafts" value={stats?.draftSchedules ?? 0} color="slate" />
+          <StatCard title="Participants" value={stats?.totalParticipants ?? 0} color="violet" />
+          <StatCard title="Pending Results" value={stats?.pendingResults ?? 0} color="amber" />
         </div>
 
         {/* Filters */}
@@ -720,8 +717,7 @@ const AdminInterviews = () => {
             {/* Pending Results & Recent Activities */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center">
-                  <AlertCircle className="w-4 h-4 mr-2 text-amber-600" />
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4 pb-2 border-b border-slate-100">
                   Interviews Requiring Result Updates
                 </h3>
                 {!stats?.roundsRequiringResults?.length ? (
@@ -752,8 +748,7 @@ const AdminInterviews = () => {
               </div>
 
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center">
-                  <Activity className="w-4 h-4 mr-2 text-indigo-600" />
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4 pb-2 border-b border-slate-100">
                   Recent Interview Activities
                 </h3>
                 {!stats?.recentActivities?.length ? (

@@ -8,12 +8,8 @@ import {
   ArrowLeft,
   CalendarClock,
   MapPin,
-  BookOpen,
-  FileText,
   CheckSquare,
   Square,
-  Award,
-  AlertCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -207,8 +203,8 @@ const StudentInterviewDetail = () => {
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 text-xs">
               {detail.prepTopics?.length > 0 && (
                 <div>
-                  <h3 className="font-bold uppercase tracking-wider text-slate-900 mb-2 flex items-center">
-                    <BookOpen className="w-4 h-4 mr-1.5 text-indigo-600" /> Preparation Topics
+                  <h3 className="font-bold uppercase tracking-wider text-slate-900 mb-2">
+                    Preparation Topics
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {detail.prepTopics.map((t, idx) => (
@@ -222,8 +218,8 @@ const StudentInterviewDetail = () => {
 
               {detail.requiredDocuments?.length > 0 && (
                 <div>
-                  <h3 className="font-bold uppercase tracking-wider text-slate-900 mb-2 flex items-center">
-                    <FileText className="w-4 h-4 mr-1.5 text-indigo-600" /> Required Documents
+                  <h3 className="font-bold uppercase tracking-wider text-slate-900 mb-2">
+                    Required Documents
                   </h3>
                   <ul className="list-disc list-inside text-slate-600 space-y-1">
                     {detail.requiredDocuments.map((d, idx) => (
@@ -235,8 +231,8 @@ const StudentInterviewDetail = () => {
 
               {detail.instructions && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-                  <h3 className="font-bold text-amber-900 mb-1 flex items-center">
-                    <AlertCircle className="w-4 h-4 mr-1.5" /> Admin Instructions
+                  <h3 className="font-bold text-amber-900 mb-1">
+                    Admin Instructions
                   </h3>
                   <p className="text-amber-800 leading-relaxed">{detail.instructions}</p>
                 </div>
@@ -247,8 +243,8 @@ const StudentInterviewDetail = () => {
           {/* Right Col: Outcome & Drive Timeline */}
           <div className="space-y-6">
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm text-xs">
-              <h3 className="font-bold uppercase tracking-wider text-slate-900 mb-3 flex items-center">
-                <Award className="w-4 h-4 mr-1.5 text-indigo-600" /> Attendance & Outcome
+              <h3 className="font-bold uppercase tracking-wider text-slate-900 mb-3">
+                Attendance & Outcome
               </h3>
               <p className="text-xs text-slate-600 mb-1">
                 Attendance: <strong className="text-slate-900">{detail.attendanceStatus || 'Pending'}</strong>
