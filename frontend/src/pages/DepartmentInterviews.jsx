@@ -4,7 +4,6 @@ import DeptSidebar from '../components/DeptSidebar';
 import StatusBadge from '../components/StatusBadge';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
-import { CalendarClock } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const DepartmentInterviews = () => {
@@ -47,7 +46,6 @@ const DepartmentInterviews = () => {
           <LoadingSpinner text="Loading interview pipeline..." />
         ) : applications.length === 0 ? (
           <EmptyState
-            icon={CalendarClock}
             title="No Active Interviews"
             description="No students in your department are currently shortlisted or scheduled for interviews."
           />

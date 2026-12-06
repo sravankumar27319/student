@@ -564,7 +564,6 @@ const AdminInterviews = () => {
           <>
             {drives.length === 0 ? (
               <EmptyState
-                icon={CalendarClock}
                 title="No Interview Drives Found"
                 description="Create an interview drive or adjust your filters."
               />

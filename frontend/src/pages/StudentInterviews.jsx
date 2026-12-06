@@ -6,12 +6,7 @@ import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
-import {
-  Clock,
-  MapPin,
-  ArrowRight,
-  ListChecks,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 function formatCountdown(targetDate) {
@@ -97,7 +92,7 @@ const StudentInterviews = () => {
           <div className="mb-8 bg-white border border-indigo-200 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                <Clock className="w-3 h-3 mr-1" /> Next Interview • {formatCountdown(nextInterview.scheduledAt)}
+                Next Interview • {formatCountdown(nextInterview.scheduledAt)}
               </span>
               <h2 className="text-lg font-extrabold text-slate-900">
                 {nextInterview.company} — {nextInterview.jobTitle}
@@ -150,7 +145,6 @@ const StudentInterviews = () => {
           <LoadingSpinner text="Loading your interview preparation center..." />
         ) : displayed.length === 0 ? (
           <EmptyState
-            icon={CalendarClock}
             title="No Interviews Scheduled Yet"
             description="Once you are shortlisted and assigned to an interview round, it will appear here with preparation checklists and details."
           />
@@ -188,8 +182,8 @@ const StudentInterviews = () => {
                       <p><strong>Date & Time:</strong> {new Date(item.scheduledAt).toLocaleString()}</p>
                       <p className="flex items-center">
                         <strong className="mr-1.5">Venue:</strong>
-                        <span className="inline-flex items-center text-amber-700 font-semibold">
-                          <MapPin className="w-3.5 h-3.5 mr-1" /> {item.venue || 'Campus Venue'}
+                        <span className="text-amber-700 font-semibold">
+                          {item.venue || 'Campus Venue'}
                         </span>
                       </p>
                       <div className="flex items-center justify-between pt-1">
@@ -201,9 +195,7 @@ const StudentInterviews = () => {
                     {prog.total > 0 && (
                       <div className="mb-4">
                         <div className="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1">
-                          <span className="flex items-center">
-                            <ListChecks className="w-3.5 h-3.5 mr-1 text-indigo-600" /> Prep Checklist
-                          </span>
+                          <span>Prep Checklist</span>
                           <span>{prog.completed}/{prog.total} ({prog.percentage}%)</span>
                         </div>
                         <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">

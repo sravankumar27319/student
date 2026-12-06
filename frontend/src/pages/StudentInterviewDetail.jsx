@@ -6,8 +6,6 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import {
   ArrowLeft,
-  CalendarClock,
-  MapPin,
   CheckSquare,
   Square,
 } from 'lucide-react';
@@ -126,8 +124,7 @@ const StudentInterviewDetail = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 text-xs">
             <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
               <p className="text-slate-500 font-bold uppercase text-[10px]">Date & Time</p>
-              <p className="font-bold text-slate-900 mt-1 flex items-center">
-                <CalendarClock className="w-4 h-4 mr-1.5 text-indigo-600" />
+              <p className="font-bold text-slate-900 mt-1">
                 {new Date(detail.scheduledAt).toLocaleString()}
               </p>
             </div>
@@ -137,8 +134,8 @@ const StudentInterviewDetail = () => {
             </div>
             <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
               <p className="text-slate-500 font-bold uppercase text-[10px]">Physical Venue</p>
-              <p className="font-bold text-slate-900 mt-1 flex items-center">
-                <MapPin className="w-4 h-4 mr-1.5 text-amber-600" /> {detail.venue || 'Campus Placement Cell'}
+              <p className="font-bold text-slate-900 mt-1">
+                {detail.venue || 'Campus Placement Cell'}
               </p>
             </div>
           </div>
